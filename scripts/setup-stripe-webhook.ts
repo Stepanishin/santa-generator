@@ -22,6 +22,6 @@ const events: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
     console.log(`Endpoint already exists: ${existing.id}. Its secret is only shown at creation; roll it in the Dashboard if lost.`);
     return;
   }
-  const created = await stripe.webhookEndpoints.create({ url, enabled_events: events, description: "Santa Says Hi" });
+  const created = await stripe.webhookEndpoints.create({ url, enabled_events: events, description: "Nice List from Santa" });
   console.log(`Created ${created.id} for ${url}\nSTRIPE_WEBHOOK_SECRET=${created.secret}`);
 })();

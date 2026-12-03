@@ -1,4 +1,4 @@
-# Santa Says Hi
+# Nice List from Santa
 
 Personalized Christmas video messages from Santa (or Mrs. Claus). US market, English first, with the i18n plumbing ready for more languages.
 

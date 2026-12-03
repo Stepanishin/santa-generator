@@ -1,7 +1,7 @@
 # DigitalOcean App Platform spec. Create the app from this file (Apps → Create → "Import from app spec")
 # or with: doctl apps create --spec .do/app.yaml
 # Secrets are set in the App Platform UI (type: SECRET); never commit their values.
-name: santa-says-hi
+name: santa-says-hi # app name in DO (URL), brand is "Nice List from Santa"
 region: fra
 services:
   - name: web
@@ -17,7 +17,7 @@ services:
     health_check:
       http_path: /
     envs:
-      - { key: NEXT_PUBLIC_APP_URL, value: "https://YOUR-DOMAIN", scope: RUN_AND_BUILD_TIME }
+      - { key: NEXT_PUBLIC_APP_URL, value: "https://nicelistfromsanta.com", scope: RUN_AND_BUILD_TIME }
       - { key: MONGODB_DB, value: santa_video }
       - { key: SESSION_SECRET, type: SECRET }
       - { key: MONGODB_URI, type: SECRET }
@@ -31,7 +31,7 @@ services:
       - { key: SPACES_ACCESS_KEY_ID, type: SECRET }
       - { key: SPACES_SECRET_ACCESS_KEY, type: SECRET }
       - { key: RESEND_API_KEY, type: SECRET }
-      - { key: EMAIL_FROM, value: "Santa Says Hi <santa@YOUR-DOMAIN>" }
+      - { key: EMAIL_FROM, value: "Nice List from Santa <santa@nicelistfromsanta.com>" }
       - { key: NEXT_PUBLIC_LEGAL_NAME, value: "TODO", scope: RUN_AND_BUILD_TIME }
       - { key: NEXT_PUBLIC_CONTACT_EMAIL, value: "TODO", scope: RUN_AND_BUILD_TIME }
       - { key: NEXT_PUBLIC_LEGAL_ADDRESS, value: "TODO", scope: RUN_AND_BUILD_TIME }

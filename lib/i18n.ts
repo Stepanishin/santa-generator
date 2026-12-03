@@ -84,7 +84,7 @@ export interface Dict {
 }
 
 const en: Dict = {
-  brand: "Santa Says Hi",
+  brand: "Nice List from Santa",
   nav: { create: "Create video", pricing: "Pricing", faq: "FAQ" },
   hero: {
     badge: "New for Christmas 2026",

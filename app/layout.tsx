@@ -10,7 +10,7 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Santa Says Hi: a personal video message from Santa",
+  title: "Nice List from Santa: a personal video message from Santa",
   description:
     "Create a personalized video where Santa says their name and talks about their year. Pick Santa, the voice and the message. Ready in minutes.",
   openGraph: {

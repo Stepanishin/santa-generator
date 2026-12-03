@@ -3,10 +3,10 @@
  * Fill these in (or set the env vars) before launch.
  */
 export const LEGAL = {
-  brand: "Santa Says Hi",
+  brand: "Nice List from Santa",
   /** Legal name of the seller (you or your company), as on your Stripe account. */
   businessName: process.env.NEXT_PUBLIC_LEGAL_NAME || "[Business legal name]",
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@example.com",
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@nicelistfromsanta.com",
   /** Postal address is required by some consumer laws; a registered agent address works. */
   address: process.env.NEXT_PUBLIC_LEGAL_ADDRESS || "[Business address]",
   governingLaw: process.env.NEXT_PUBLIC_GOVERNING_LAW || "the State of Delaware, USA",
