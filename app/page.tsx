@@ -60,6 +60,7 @@ export default async function Home() {
             <p className="mt-5 max-w-xl text-lg text-cream/80">{t.hero.subtitle}</p>
             <Link
               href="/create"
+              data-track="hero_create"
               className="mt-8 inline-block rounded-full bg-berry px-7 py-4 text-lg font-semibold shadow-lg hover:bg-berry-dark"
             >
               {t.hero.cta}
@@ -105,7 +106,7 @@ export default async function Home() {
         <h2 className="font-display text-3xl font-semibold text-pine">Santa videos for every occasion</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SEO_PAGES.map((p) => (
-            <Link key={p.slug} href={`/${p.slug}`} className="rounded-2xl border border-line bg-snow p-5 hover:border-berry">
+            <Link key={p.slug} href={`/${p.slug}`} data-track={`occasion_card_${p.slug}`} className="rounded-2xl border border-line bg-snow p-5 hover:border-berry">
               <h3 className="font-semibold">{p.h1}</h3>
               <p className="mt-2 line-clamp-3 text-sm text-ink/70">{p.description}</p>
             </Link>
@@ -133,6 +134,7 @@ export default async function Home() {
           </div>
           <Link
             href="/create"
+            data-track="pricing_create"
             className="mt-8 inline-block rounded-full bg-berry px-6 py-3 font-semibold text-cream hover:bg-berry-dark"
           >
             {t.hero.cta}

@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { collections, type Project } from "./db";
 import { characterImageUrl, composeHoldingPhoto, getAvatarStatus, submitAvatarVideo, textToSpeech } from "./fal";
 import { sendVideoFailed, sendVideoReady } from "./email";
+import { recordEvent } from "./events";
 import { finishVideo } from "./finish";
 import { storeVideo } from "./storage";
 
@@ -115,7 +116,14 @@ async function finish(project: Project): Promise<Project> {
     { $set: { status: "done", videoUrl, updatedAt: new Date() } },
     { returnDocument: "after" },
   );
-  if (done) await sendVideoReady(done).catch((e) => console.error("Ready email failed", e));
+  if (done) {
+    await sendVideoReady(done).catch((e) => console.error("Ready email failed", e));
+    await recordEvent({
+      type: "video_ready",
+      anonId: done.anonId,
+      props: { projectId: done._id, minutes: Math.round((Date.now() - (done.paidAt ?? done.createdAt).getTime()) / 60000) },
+    });
+  }
   return done ?? project;
 }
 
@@ -126,6 +134,7 @@ async function markFailed(project: Project, error: string): Promise<void> {
     { _id: project._id, status: { $in: ["queued", "rendering", "finishing"] } },
     { $set: { status: "failed", error, updatedAt: new Date() } },
   );
+  if (res.modifiedCount) await recordEvent({ type: "video_failed", anonId: project.anonId, props: { projectId: project._id, error: error.slice(0, 180) } });
   if (res.modifiedCount && project.paidAt) {
     await sendVideoFailed(project).catch((e) => console.error("Failure email failed", e));
   }

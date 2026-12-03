@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { CHARACTERS } from "@/lib/config";
 import { CharacterImage } from "@/components/CharacterImage";
 import { useLang } from "@/components/LangProvider";
+import { track } from "@/lib/track";
 
 interface ProjectView {
   id: string;
@@ -76,6 +77,7 @@ export function Result({ id }: { id: string }) {
   }
 
   async function share() {
+    track("video_share");
     const text = r.shareText(project?.recipientName ?? "");
     if (navigator.share) {
       await navigator.share({ title: text, text, url: shareUrl }).catch(() => {});
@@ -106,10 +108,11 @@ export function Result({ id }: { id: string }) {
           src={project.videoUrl}
           controls
           playsInline
+          onPlay={() => track("video_play", { owner: project.recipient !== undefined })}
           className="mx-auto mt-6 aspect-[9/16] max-h-[70vh] rounded-2xl bg-ink shadow-xl"
         />
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <a href={project.videoUrl} download={`santa-${project.recipientName}.mp4`} className="btn-primary text-center">
+          <a href={project.videoUrl} download={`santa-${project.recipientName}.mp4`} onClick={() => track("video_download")} className="btn-primary text-center">
             {r.download}
           </a>
           <button type="button" onClick={share} className="btn-ghost">
@@ -118,6 +121,7 @@ export function Result({ id }: { id: string }) {
           <button
             type="button"
             onClick={async () => {
+              track("video_copy_link");
               await navigator.clipboard.writeText(shareUrl);
               setCopied(true);
             }}

@@ -73,7 +73,7 @@ export default async function OccasionPage({ params }: Props) {
           <div>
             <h1 className="font-display text-4xl leading-tight font-semibold md:text-5xl">{page.h1}</h1>
             <p className="mt-5 max-w-2xl text-lg text-cream/80">{page.intro}</p>
-            <Link href={createHref} className="mt-8 inline-block rounded-full bg-berry px-7 py-4 text-lg font-semibold hover:bg-berry-dark">
+            <Link href={createHref} data-track={`occasion_hero_${page.slug}`} className="mt-8 inline-block rounded-full bg-berry px-7 py-4 text-lg font-semibold hover:bg-berry-dark">
               Create this video · ${PRICE_USD}
             </Link>
             <p className="mt-3 text-sm text-cream/60">No sign-up. Delivered by email in minutes.</p>
@@ -114,7 +114,7 @@ export default async function OccasionPage({ params }: Props) {
         </div>
 
         <div className="mt-12 text-center">
-          <Link href={createHref} className="btn-primary inline-block px-8 py-4 text-lg">
+          <Link href={createHref} data-track={`occasion_bottom_${page.slug}`} className="btn-primary inline-block px-8 py-4 text-lg">
             Create your Santa video
           </Link>
         </div>

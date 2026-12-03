@@ -62,7 +62,10 @@ function captionChunks(ts: { characters: string[]; character_start_times_seconds
     if (w) words.push({ w, s: cur[0].s, e: cur[cur.length - 1].e });
     cur = [];
   };
-  for (const ch of chars) (ch.c === " " ? flush() : cur.push(ch));
+  for (const ch of chars) {
+    if (ch.c === " ") flush();
+    else cur.push(ch);
+  }
   flush();
 
   const chunks: { text: string; s: number; e: number }[] = [];

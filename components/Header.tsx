@@ -43,6 +43,7 @@ export function Header() {
           )}
           <Link
             href="/create"
+            data-track="header_create"
             className="rounded-full bg-berry px-4 py-2 font-medium text-cream shadow-sm hover:bg-berry-dark"
           >
             {t.nav.create}

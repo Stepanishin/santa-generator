@@ -27,7 +27,9 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Technical data:</strong> a random cookie identifying your browser (so you can return to your draft),
-          your IP address for rate limiting and fraud prevention, and basic server logs.
+          your IP address for rate limiting and fraud prevention, and basic server logs. We also record anonymous
+          usage events (pages viewed, buttons clicked, the website that referred you, phone or desktop) in our own
+          database to improve the site. We don&apos;t use third-party ad trackers.
         </li>
       </ul>
 

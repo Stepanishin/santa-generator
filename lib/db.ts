@@ -89,6 +89,8 @@ export async function collections() {
   indexesReady ??= Promise.all([
     d.collection("usage").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     d.collection("projects").createIndex({ anonId: 1 }),
+    d.collection("events").createIndex({ ts: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 365 }),
+    d.collection("events").createIndex({ type: 1, ts: -1 }),
   ]).catch((e) => {
     indexesReady = null;
     console.error("Index creation failed", e);

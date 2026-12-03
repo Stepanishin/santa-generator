@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { collections } from "./db";
+import { recordEvent } from "./events";
 import { queuePaid, startRender } from "./render";
 
 /** Tags our Checkout Sessions: the Stripe account is shared with other apps whose events we must ignore. */
@@ -41,10 +42,16 @@ export async function fulfillCheckout(sessionId: string): Promise<{ projectId: s
     throw e;
   }
 
-  await projects.updateOne(
+  const paid = await projects.findOneAndUpdate(
     { _id: projectId },
     { $set: { paidAt: new Date(), ...(email ? { email } : {}), updatedAt: new Date() } },
+    { returnDocument: "after" },
   );
+  await recordEvent({
+    type: "purchase",
+    anonId: paid?.anonId,
+    props: { projectId, amountCents: session.amount_total ?? 0, livemode: session.livemode, character: paid?.characterId ?? "", photo: Boolean(paid?.photoUrl) },
+  });
   if (await queuePaid(projectId)) await startRender(projectId);
   return { projectId };
 }

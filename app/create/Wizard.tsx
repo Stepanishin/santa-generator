@@ -22,6 +22,7 @@ import {
 } from "@/lib/config";
 import { CharacterImage } from "@/components/CharacterImage";
 import { useLang } from "@/components/LangProvider";
+import { track } from "@/lib/track";
 
 interface Draft {
   lang: Lang;
@@ -132,6 +133,12 @@ export function Wizard() {
     }
   }, [d]);
 
+  const STEP_NAMES = ["who", "santa", "voice", "message", "create"];
+  useEffect(() => {
+    track("wizard_step", { step: step + 1, name: STEP_NAMES[step] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
   const character = useMemo(() => CHARACTERS.find((c) => c.id === d?.characterId) ?? CHARACTERS[0], [d]);
   const voices = VOICES.filter((v) => v.persona === character.persona);
 
@@ -160,6 +167,7 @@ export function Wizard() {
       return;
     }
     setError(null);
+    track("photo_add");
     setPhotoFile(file);
     setPhotoPreview(URL.createObjectURL(file));
   }
@@ -184,6 +192,7 @@ export function Wizard() {
       });
       if (!res.ok) return showError(res.status);
       const { variants } = await res.json();
+      track("script_generate", { tone: d!.tone, occasion: d!.occasion, kind: d!.kind });
       setVariants(variants);
       if (!d!.script && variants[0]) set("script", variants[0].script);
     } catch {
@@ -251,6 +260,7 @@ export function Wizard() {
       const res = await fetch(`/api/projects/${id}/audio`, { method: "POST" });
       if (!res.ok) return showError(res.status);
       setAudioUrl((await res.json()).audioUrl);
+      track("audio_preview", { voice: d!.voiceId, character: d!.characterId });
     } catch {
       setError(t.errors.generic);
     } finally {
@@ -259,6 +269,7 @@ export function Wizard() {
   }
 
   async function checkout() {
+    track("checkout_click", { character: d!.characterId, photo: hasPhoto, kind: d!.kind, occasion: d!.occasion, scriptLen: d!.script.trim().length });
     setBusy("buy");
     setError(null);
     try {
@@ -496,7 +507,7 @@ export function Wizard() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold">{v.title}</span>
-                      <button type="button" onClick={() => set("script", v.script)} className="btn-ghost">
+                      <button type="button" onClick={() => { set("script", v.script); track("script_pick", { index: i }); }} className="btn-ghost">
                         {w.message.pick}
                       </button>
                     </div>
@@ -661,6 +672,7 @@ function VoiceCard(props: {
       audio.current.currentTime = 0;
       setPlaying(false);
     } else {
+      track("voice_sample_play", { voice: props.id });
       audio.current.play().then(() => setPlaying(true)).catch(() => setMissing(true));
     }
   }
