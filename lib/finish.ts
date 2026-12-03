@@ -1,4 +1,5 @@
 import { spawn } from "child_process";
+import { existsSync } from "fs";
 import { mkdtemp, readFile, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import path from "path";
@@ -8,10 +9,22 @@ import type { Project } from "./db";
 
 const OUTRO_SECONDS = 4;
 
+/** ffmpeg-static's path, falling back to the copy in node_modules or a system ffmpeg. */
+function ffmpegBinary(): string | null {
+  const candidates = [
+    ffmpegPath,
+    path.join(process.cwd(), "node_modules", "ffmpeg-static", "ffmpeg"),
+    "/usr/bin/ffmpeg",
+    "/usr/local/bin/ffmpeg",
+  ];
+  return candidates.find((c): c is string => Boolean(c) && existsSync(c as string)) ?? null;
+}
+
 function run(args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (!ffmpegPath) return reject(new Error("ffmpeg binary not found"));
-    const p = spawn(ffmpegPath, ["-hide_banner", "-y", ...args]);
+    const bin = ffmpegBinary();
+    if (!bin) return reject(new Error("ffmpeg binary not found"));
+    const p = spawn(bin, ["-hide_banner", "-y", ...args]);
     let stderr = "";
     p.stderr.on("data", (d) => (stderr += d.toString()));
     p.on("error", reject);
