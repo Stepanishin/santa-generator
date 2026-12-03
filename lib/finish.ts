@@ -24,7 +24,8 @@ function run(args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
     const bin = ffmpegBinary();
     if (!bin) return reject(new Error("ffmpeg binary not found"));
-    const p = spawn(bin, ["-hide_banner", "-y", ...args]);
+    // Single-threaded: slower, but keeps memory low on small servers.
+    const p = spawn(bin, ["-hide_banner", "-y", "-threads", "1", "-filter_threads", "1", ...args]);
     let stderr = "";
     p.stderr.on("data", (d) => (stderr += d.toString()));
     p.on("error", reject);
@@ -69,7 +70,7 @@ export async function finishVideo(project: Project, rawVideoUrl: string): Promis
     }
     const sameFile = audioInput === input;
 
-    const encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"];
+    const encode = ["-c:v", "libx264", "-preset", "veryfast", "-threads", "1", "-crf", "22", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"];
 
     {
       const card = path.join(dir, "card.png");

@@ -54,6 +54,8 @@ export interface Project {
   rawVideoUrl?: string;
   videoUrl?: string;
   error?: string;
+  /** How many times the finishing pass was started (guards against crash loops). */
+  finishAttempts?: number;
   readyEmailAt?: Date;
   failedEmailAt?: Date;
   createdAt: Date;

@@ -73,7 +73,7 @@ export async function refreshRender(project: Project): Promise<Project> {
     }
     const claimed = await projects.findOneAndUpdate(
       { _id: project._id, status: "rendering" },
-      { $set: { status: "finishing", rawVideoUrl: status.videoUrl, updatedAt: new Date() } },
+      { $set: { status: "finishing", rawVideoUrl: status.videoUrl, updatedAt: new Date() }, $inc: { finishAttempts: 1 } },
       { returnDocument: "after" },
     );
     if (!claimed) return (await projects.findOne({ _id: project._id })) ?? project;
@@ -83,7 +83,7 @@ export async function refreshRender(project: Project): Promise<Project> {
   if (project.status === "finishing" && Date.now() - project.updatedAt.getTime() > FINISH_STALE_MS) {
     const reclaimed = await projects.findOneAndUpdate(
       { _id: project._id, status: "finishing", updatedAt: project.updatedAt },
-      { $set: { updatedAt: new Date() } },
+      { $set: { updatedAt: new Date() }, $inc: { finishAttempts: 1 } },
       { returnDocument: "after" },
     );
     if (reclaimed) return finish(reclaimed);
@@ -98,6 +98,8 @@ async function finish(project: Project): Promise<Project> {
   try {
     let mp4: Buffer;
     try {
+      // A previous attempt died mid-way (e.g. the server ran out of memory): don't loop forever.
+      if ((project.finishAttempts ?? 1) > 2) throw new Error("Too many finishing attempts");
       mp4 = await finishVideo(project, raw);
     } catch (e) {
       // Better to deliver the plain talking video than nothing.
