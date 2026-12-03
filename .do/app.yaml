@@ -6,7 +6,7 @@ region: fra
 services:
   - name: web
     github:
-      repo: OWNER/santa-video # TODO: your GitHub repo
+      repo: Stepanishin/santa-generator
       branch: main
       deploy_on_push: true
     build_command: npm run build
