@@ -5,18 +5,27 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/lang-server";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Nice List from Santa: a personal video message from Santa",
-  description:
-    "Create a personalized video where Santa says their name and talks about their year. Pick Santa, the voice and the message. Ready in minutes.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: DEFAULT_TITLE, template: `%s | ${SITE_NAME}` },
+  description: DEFAULT_DESCRIPTION,
+  keywords: KEYWORDS,
+  applicationName: SITE_NAME,
   openGraph: {
-    title: "A personal video message from Santa",
-    description: "Santa says their name and remembers what made this year special.",
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    url: "/",
+    title: "A personalized video message from Santa",
+    description: DEFAULT_DESCRIPTION,
   },
+  twitter: { card: "summary_large_image", title: "A personalized video message from Santa", description: DEFAULT_DESCRIPTION },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-video-preview": -1 } },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

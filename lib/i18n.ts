@@ -119,8 +119,11 @@ const en: Dict = {
     title: "Questions",
     items: [
       ["How long is the video?", "Around 30 to 40 seconds, the sweet spot for kids' attention spans and for sharing."],
-      ["How long does it take?", "Usually 3 to 8 minutes after payment. You can close the page: we email you the link when it's ready."],
+      ["How long does it take?", "Usually 5 to 15 minutes after payment. You can close the page: we email you the link when it's ready."],
       ["Can I change the message?", "Yes. Edit the AI text or write your own before you create the video."],
+      ["Is it really Santa?", "Santa's video, voice and lip movements are created with AI from a professional Santa portrait, so every message can be truly personal. Kids just see Santa talking to them."],
+      ["Can I add a photo?", "Yes. Santa holds their photo in a frame during the video, and it appears on the Nice List certificate at the end."],
+      ["Is it only for kids?", "No. There are tones for adults, families and teams too: funny, heartfelt or encouraging."],
       ["Do I need an account?", "No. Just pay with your card, Apple Pay or Google Pay and keep the link to your video."],
       ["What if something goes wrong?", "If a video fails, you can re-render it for free from the same link."],
     ],
@@ -202,7 +205,7 @@ const en: Dict = {
   },
   result: {
     rendering: "Santa is recording your video...",
-    renderingHint: "This usually takes 3 to 8 minutes. You can close this page: we'll email you the link as soon as it's ready.",
+    renderingHint: "This usually takes 5 to 15 minutes. You can close this page: we'll email you the link as soon as it's ready.",
     queued: "Getting things ready...",
     done: (name) => `Santa's video for ${name} is ready!`,
     failed: "Something went wrong while recording this video. You can re-render it for free.",

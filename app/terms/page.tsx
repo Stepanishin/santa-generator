@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { H2, LegalPage } from "@/components/LegalPage";
 import { PRICE_CENTS } from "@/lib/config";
 import { LEGAL } from "@/lib/legal";
@@ -45,7 +46,7 @@ export default function Terms() {
       <p>
         Videos are usually ready within a few minutes and we email a link to the address you used at checkout. If a
         video fails to generate, you can re-render it for free from its page. See our{" "}
-        <a href="/refunds" className="underline">Refund Policy</a> for refunds.
+        <Link href="/refunds" className="underline">Refund Policy</Link> for refunds.
       </p>
 
       <H2>Acceptable use</H2>
