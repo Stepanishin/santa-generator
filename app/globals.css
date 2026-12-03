@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-cream: #fbf6ee;
+  --color-snow: #ffffff;
+  --color-ink: #1f2a24;
+  --color-pine: #1d4636;
+  --color-pine-light: #2f6b52;
+  --color-berry: #b8332e;
+  --color-berry-dark: #962722;
+  --color-gold: #d9a441;
+  --color-line: #e7dccb;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.snow-bg {
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 70% 20%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 70%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(2px 2px at 85% 60%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 10% 85%, rgba(255, 255, 255, 0.6) 50%, transparent 51%);
+  background-size: 240px 240px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snow-bg {
+    animation: snowfall 18s linear infinite;
+  }
+  @keyframes snowfall {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 0 240px;
+    }
+  }
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-base outline-none focus:border-berry focus:ring-2 focus:ring-berry/20;
+  }
+  .btn-primary {
+    @apply rounded-full bg-berry px-5 py-3 font-semibold text-cream shadow-sm hover:bg-berry-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply rounded-full border border-line bg-white px-4 py-2 font-medium hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
 }

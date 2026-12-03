@@ -1,103 +1,106 @@
-import Image from "next/image";
+import Link from "next/link";
+import { CHARACTERS, PRICE_CENTS } from "@/lib/config";
+import { getDict } from "@/lib/i18n";
+import { getLang } from "@/lib/lang-server";
+import { CharacterImage } from "@/components/CharacterImage";
 
-export default function Home() {
+function usd(cents: number) {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
+export default async function Home() {
+  const t = getDict(await getLang());
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
+    <main>
+      <section className="snow-bg relative overflow-hidden bg-pine text-cream">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
+          <div>
+            <span className="inline-block rounded-full bg-cream/10 px-3 py-1 text-sm text-gold">{t.hero.badge}</span>
+            <h1 className="mt-4 font-display text-4xl leading-tight font-semibold md:text-6xl">{t.hero.title}</h1>
+            <p className="mt-5 max-w-xl text-lg text-cream/80">{t.hero.subtitle}</p>
+            <Link
+              href="/create"
+              className="mt-8 inline-block rounded-full bg-berry px-7 py-4 text-lg font-semibold shadow-lg hover:bg-berry-dark"
+            >
+              {t.hero.cta}
+            </Link>
+            <p className="mt-3 text-sm text-cream/60">{t.hero.note}</p>
+          </div>
+          <div className="relative mx-auto w-full max-w-sm">
+            <div className="overflow-hidden rounded-3xl border-4 border-gold/70 shadow-2xl">
+              <CharacterImage character={CHARACTERS[0]} className="aspect-[9/16] w-full" />
+            </div>
+            <div className="absolute -bottom-4 -left-4 rounded-2xl bg-cream px-4 py-3 text-sm text-ink shadow-xl">
+              “Ho ho ho, Emma! I heard you learned to ride your bike...”
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="font-display text-3xl font-semibold text-pine">{t.how.title}</h2>
+        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {t.how.steps.map(([title, body], i) => (
+            <li key={title} className="rounded-2xl border border-line bg-snow p-6">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-berry font-semibold text-cream">
+                {i + 1}
+              </span>
+              <h3 className="mt-4 font-semibold">{title}</h3>
+              <p className="mt-2 text-sm text-ink/70">{body}</p>
+            </li>
+          ))}
         </ol>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-5">
+          {CHARACTERS.map((c) => (
+            <figure key={c.id} className="overflow-hidden rounded-2xl border border-line bg-snow">
+              <CharacterImage character={c} className="aspect-[3/4] w-full" />
+              <figcaption className="px-3 py-2 text-center text-sm font-medium">{c.name}</figcaption>
+            </figure>
+          ))}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      <section id="pricing" className="bg-snow py-16">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="font-display text-3xl font-semibold text-pine">{t.pricing.title}</h2>
+          <p className="mt-2 text-ink/70">{t.pricing.subtitle}</p>
+          <div className="mt-8 max-w-md rounded-3xl border-2 border-berry bg-cream p-8 shadow-lg">
+            <div className="font-display text-5xl font-semibold">{usd(PRICE_CENTS)}</div>
+            <div className="mt-1 text-sm text-ink/60">{t.pricing.perVideo}</div>
+            <ul className="mt-6 space-y-2">
+              {t.pricing.features.map((f) => (
+                <li key={f} className="flex gap-2">
+                  <span className="text-berry" aria-hidden>
+                    ✓
+                  </span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link
+            href="/create"
+            className="mt-8 inline-block rounded-full bg-berry px-6 py-3 font-semibold text-cream hover:bg-berry-dark"
+          >
+            {t.hero.cta}
+          </Link>
+        </div>
+      </section>
+
+      <section id="faq" className="mx-auto max-w-3xl px-4 py-16">
+        <h2 className="font-display text-3xl font-semibold text-pine">{t.faq.title}</h2>
+        <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-snow">
+          {t.faq.items.map(([q, a]) => (
+            <details key={q} className="group p-5">
+              <summary className="cursor-pointer list-none font-medium">{q}</summary>
+              <p className="mt-2 text-ink/70">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+    </main>
   );
 }

@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Santa Says Hi
 
-## Getting Started
+Personalized Christmas video messages from Santa (or Mrs. Claus). US market, English first, with the i18n plumbing ready for more languages.
 
-First, run the development server:
+## Flow
+
+1. **Who:** name, kind (child / adult / family / team), age, details, "from".
+2. **Santa:** 5 looks (`lib/config.ts` → `CHARACTERS`).
+3. **Voice:** ElevenLabs voices via fal, with pre-generated samples.
+4. **Message:** OpenAI writes 3 variants; pick, edit, or write your own (max 550 chars ≈ 40 s).
+5. **Create:** free voice preview, then Stripe Checkout (1 / 3 / 6 video packs). Leftover credits are tied to the buyer's email.
+6. **Result page `/v/[id]`:** polls the render, then plays, downloads and shares the video. Anyone with the link can watch.
+
+Free tier, per visitor per day: 12 script generations and 4 voice previews (`FREE_LIMITS`). Buyers with credits get 5x.
+
+## Stack
+
+- Next.js 15 (App Router) + Tailwind 4
+- MongoDB (projects, wallets, payments, usage limits)
+- OpenAI (`OPENAI_MODEL`, default `gpt-5-mini`): scripts, plus `omni-moderation-latest` for user text
+- fal.ai: `fal-ai/elevenlabs/tts/multilingual-v2` (voice) and `fal-ai/kling-video/ai-avatar/v2/standard` (talking video)
+- Stripe Checkout (one-time payments, no subscription)
+
+## Setup
 
 ```bash
+cp .env.example .env.local   # fill in the keys
+npm install
+npm run assets               # generates public/characters/*.jpg and public/voices/*.mp3 via fal
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Stripe webhook locally:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The success page also confirms the payment itself (`/api/checkout/confirm`), so the app works without the webhook too. Both paths are idempotent through the `payments` collection.
 
-## Learn More
+Recommended Mongo indexes:
 
-To learn more about Next.js, take a look at the following resources:
+```js
+db.usage.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
+db.projects.createIndex({ anonId: 1 })
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Unit economics (check current fal prices)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Item | Cost |
+|---|---|
+| Video, Kling AI Avatar v2 Standard, ~$0.056/s × 40 s | ~$2.25 |
+| Voice, ~550 chars | ~$0.05–0.10 |
+| Script (OpenAI mini) | <$0.01 |
+| **Per video** | **~$2.40** |
 
-## Deploy on Vercel
+Prices: 1 video $4.99, 3 for $12.99, 6 for $22.99. Stripe takes ~3% + $0.30.
+To change the length cap, edit `MAX_SCRIPT_CHARS`. Cost scales with seconds.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Adding a language
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Add a `Dict` for it in `lib/i18n.ts`.
+2. Add the code to `ENABLED_LANGS` in `lib/config.ts`.
+
+The language switcher and the wizard's language picker appear automatically once there are 2+ languages. Scripts are written in the chosen language and the voice gets `language_code`.
+
+## Before launch
+
+- Run `npm run assets` and review the portraits.
+- Check that every voice name in `VOICES` works on fal (the samples script fails loudly if one doesn't).
+- fal output URLs are not permanent. For long-lived links, copy finished videos to your own storage (R2/S3) in `refreshRender`.
+- Terms, privacy and refund pages. COPPA: the app asks for a first name and details from parents and stores no photos of children. Keep it that way.
