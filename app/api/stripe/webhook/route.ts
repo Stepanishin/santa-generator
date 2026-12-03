@@ -1,5 +1,5 @@
 import { json } from "@/lib/http";
-import { fulfillCheckout, stripe } from "@/lib/stripe";
+import { APP_TAG, fulfillCheckout, stripe } from "@/lib/stripe";
 
 export async function POST(req: Request) {
   const signature = req.headers.get("stripe-signature");
@@ -14,6 +14,8 @@ export async function POST(req: Request) {
   }
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    // Shared Stripe account: acknowledge other apps' sessions without touching them.
+    if (event.data.object.metadata?.app !== APP_TAG) return json({ received: true, ignored: true });
     try {
       await fulfillCheckout(event.data.object.id);
     } catch (e) {

@@ -2,6 +2,9 @@ import Stripe from "stripe";
 import { collections } from "./db";
 import { queuePaid, startRender } from "./render";
 
+/** Tags our Checkout Sessions: the Stripe account is shared with other apps whose events we must ignore. */
+export const APP_TAG = "nicelistfromsanta";
+
 let _stripe: Stripe | null = null;
 export function stripe(): Stripe {
   if (!_stripe) {
@@ -18,10 +21,10 @@ export function stripe(): Stripe {
  */
 export async function fulfillCheckout(sessionId: string): Promise<{ projectId: string } | null> {
   const session = await stripe().checkout.sessions.retrieve(sessionId);
+  // Not ours (another app on the same Stripe account) or not paid yet: nothing to do.
+  if (session.metadata?.app !== APP_TAG || !session.metadata?.projectId) return null;
   if (session.payment_status !== "paid") return null;
-
-  const projectId = session.metadata?.projectId;
-  if (!projectId) throw new Error(`Checkout ${sessionId} has no projectId`);
+  const projectId = session.metadata.projectId;
   const email = (session.customer_details?.email || session.customer_email || "").toLowerCase();
 
   const { payments, projects } = await collections();

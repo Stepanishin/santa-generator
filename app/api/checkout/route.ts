@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PRICE_CENTS } from "@/lib/config";
 import { errorResponse, json, loadOwnedProject } from "@/lib/http";
-import { stripe } from "@/lib/stripe";
+import { APP_TAG, stripe } from "@/lib/stripe";
 
 const Body = z.object({ projectId: z.string().min(1) });
 
@@ -28,7 +28,8 @@ export async function POST(req: Request) {
           },
         },
       ],
-      metadata: { projectId },
+      metadata: { app: APP_TAG, projectId },
+      payment_intent_data: { metadata: { app: APP_TAG, projectId } },
       allow_promotion_codes: true,
       automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === "true" },
       success_url: `${appUrl}/v/${projectId}?session_id={CHECKOUT_SESSION_ID}`,
