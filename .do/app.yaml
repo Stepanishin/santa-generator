@@ -13,7 +13,7 @@ services:
     run_command: npm start
     http_port: 3000
     instance_count: 1 # keep 1: the background render ticker runs in-process
-    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_size_slug: apps-s-1vcpu-1gb-fixed
     health_check:
       http_path: /
     envs:
