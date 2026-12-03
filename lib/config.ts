@@ -119,6 +119,15 @@ export const FREE_LIMITS = {
   audio: 4, // voice previews
 } as const;
 
+/**
+ * Site-wide daily caps on free features, so bots can't run up the AI bill.
+ * ~$0.05 per voice preview, <$0.01 per script batch. Override with env vars.
+ */
+export const FREE_GLOBAL_DAILY = {
+  script: Number(process.env.FREE_SCRIPT_DAILY_CAP) || 2000,
+  audio: Number(process.env.FREE_AUDIO_DAILY_CAP) || 300,
+} as const;
+
 export const FAL_MODELS = {
   tts: "fal-ai/elevenlabs/tts/multilingual-v2",
   avatar: "fal-ai/kling-video/ai-avatar/v2/standard",

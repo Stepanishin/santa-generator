@@ -1,5 +1,5 @@
 import { collections } from "./db";
-import { FREE_LIMITS } from "./config";
+import { FREE_GLOBAL_DAILY, FREE_LIMITS } from "./config";
 
 export class LimitError extends Error {
   constructor(public kind: keyof typeof FREE_LIMITS) {
@@ -21,6 +21,7 @@ export async function consumeFree(
   const checks: Array<[string, number]> = [
     [`anon:${subjects.anonId}`, limit],
     [`ip:${subjects.ip}`, limit * 4],
+    ["global", FREE_GLOBAL_DAILY[kind]],
   ];
   const expiresAt = new Date(Date.now() + 2 * 24 * 3600 * 1000);
 
