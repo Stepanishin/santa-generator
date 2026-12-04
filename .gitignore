@@ -42,3 +42,4 @@ next-env.d.ts
 !.env.example
 shorts/*/*.mp4
 shorts/*/*.mp3
+assets/music/*.mp3
