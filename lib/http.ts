@@ -42,6 +42,7 @@ export function publicProject(p: Project, owner: boolean) {
           script: p.script,
           audioUrl: p.audio?.url ?? null,
           photoUrl: p.photoUrl ?? null,
+          gift: p.gift ? { email: p.gift.email, deliverOn: p.gift.deliverOn } : null,
         }
       : {}),
   };

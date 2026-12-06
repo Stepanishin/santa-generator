@@ -3,6 +3,9 @@ import { CHARACTERS, PRICE_CENTS } from "@/lib/config";
 import { getDict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang-server";
 import { CharacterImage } from "@/components/CharacterImage";
+import { HeroVideo } from "@/components/HeroVideo";
+import { StickyCta } from "@/components/StickyCta";
+import { Urgency } from "@/components/Urgency";
 import { JsonLd } from "@/components/JsonLd";
 import { LEGAL } from "@/lib/legal";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -18,7 +21,8 @@ export default async function Home() {
   const t = getDict(await getLang());
 
   return (
-    <main>
+    <main className="pb-20 md:pb-0">
+      <StickyCta />
       <JsonLd
         data={[
           {
@@ -52,6 +56,7 @@ export default async function Home() {
           },
         ]}
       />
+      <Urgency />
       <section className="snow-bg relative overflow-hidden bg-pine text-cream">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>
@@ -68,12 +73,8 @@ export default async function Home() {
             <p className="mt-3 text-sm text-cream/60">{t.hero.note}</p>
           </div>
           <div className="relative mx-auto w-full max-w-sm">
-            <div className="overflow-hidden rounded-3xl border-4 border-gold/70 shadow-2xl">
-              <CharacterImage character={CHARACTERS[0]} className="aspect-[9/16] w-full" />
-            </div>
-            <div className="absolute -bottom-4 -left-4 rounded-2xl bg-cream px-4 py-3 text-sm text-ink shadow-xl">
-              “Ho ho ho, Emma! I heard you learned to ride your bike...”
-            </div>
+            <HeroVideo label="Tap to hear Santa" />
+            <div className="mt-3 text-center text-sm text-cream/70">A real example: Emma&apos;s video, with her photo and Nice List certificate</div>
           </div>
         </div>
       </section>

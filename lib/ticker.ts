@@ -1,4 +1,5 @@
 import { collections } from "./db";
+import { sendGiftEmail } from "./email";
 import { refreshRender, startRender } from "./render";
 
 const EVERY_MS = 20_000;
@@ -30,6 +31,15 @@ async function tick(): Promise<void> {
       .toArray();
     for (const p of stuck) {
       await startRender(p._id).catch((e) => console.error("tick start", p._id, e));
+    }
+
+    // Scheduled gift deliveries (Dec 24 / Dec 25 mornings).
+    const gifts = await projects
+      .find({ status: "done", "gift.deliverAt": { $lte: new Date() }, "gift.sentAt": { $exists: false } })
+      .limit(50)
+      .toArray();
+    for (const p of gifts) {
+      await sendGiftEmail(p).catch((e) => console.error("tick gift", p._id, e));
     }
   } catch (e) {
     console.error("tick failed", e);

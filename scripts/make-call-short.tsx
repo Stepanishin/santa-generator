@@ -106,7 +106,7 @@ function chunks(ts: Ts[]) {
       const r = await fal.subscribe(FAL_MODELS.tts, {
         input: { text: spec.script, voice: spec.voice, language_code: "en", stability: 0.35, similarity_boost: 0.8, style: 0.7, speed: 1.0, timestamps: true },
       });
-      const d = r.data as { audio: { url: string }; timestamps: Ts[] };
+      const d = r.data as unknown as { audio: { url: string }; timestamps: Ts[] };
       await writeFile(path.join(dir, "voice.mp3"), Buffer.from(await (await fetch(d.audio.url)).arrayBuffer()));
       await writeFile(ttsFile, JSON.stringify({ script: spec.script, timestamps: d.timestamps }, null, 1));
     }

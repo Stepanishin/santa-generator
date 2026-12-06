@@ -5,6 +5,7 @@ import { errorResponse, json, publicProject } from "@/lib/http";
 import { ProjectInputSchema } from "@/lib/schemas";
 import { getAnonId } from "@/lib/session";
 import type { CharacterId } from "@/lib/config";
+import { deliveryTime } from "@/lib/christmas";
 
 /** Creates a draft project from the wizard state. */
 export async function POST(req: Request) {
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
       characterId: input.characterId as CharacterId,
       voiceId: input.voiceId,
       script: input.script,
+      ...(input.gift ? { gift: { ...input.gift, deliverAt: deliveryTime(input.gift.deliverOn) ?? undefined } } : {}),
       status: "draft",
       createdAt: now,
       updatedAt: now,

@@ -23,6 +23,7 @@ import {
 import { CharacterImage } from "@/components/CharacterImage";
 import { useLang } from "@/components/LangProvider";
 import { track } from "@/lib/track";
+import { availableDeliveries, type DeliverOn } from "@/lib/christmas";
 
 interface Draft {
   lang: Lang;
@@ -36,6 +37,9 @@ interface Draft {
   voiceId: string;
   tone: Tone;
   script: string;
+  giftOn: boolean;
+  giftEmail: string;
+  giftDeliverOn: DeliverOn;
 }
 
 const STORAGE_KEY = "sv_draft_v1";
@@ -57,6 +61,9 @@ function loadDraft(fallbackLang: Lang): Draft {
     voiceId: "Bill",
     tone: "magical",
     script: "",
+    giftOn: false,
+    giftEmail: "",
+    giftDeliverOn: "now",
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -117,6 +124,9 @@ export function Wizard() {
             voiceId: p.voiceId,
             tone: p.tone,
             script: p.script,
+            giftOn: Boolean(p.gift),
+            giftEmail: p.gift?.email ?? "",
+            giftDeliverOn: p.gift?.deliverOn ?? "now",
           });
           setStep(4);
         } else setD(draft);
@@ -229,6 +239,7 @@ export function Wizard() {
       tone: d!.tone,
       script: d!.script.trim(),
       recipient,
+      gift: d!.giftOn ? { email: d!.giftEmail.trim(), deliverOn: d!.giftDeliverOn } : null,
     });
     const res = await fetch(projectId ? `/api/projects/${projectId}` : "/api/projects", {
       method: projectId ? "PUT" : "POST",
@@ -269,7 +280,7 @@ export function Wizard() {
   }
 
   async function checkout() {
-    track("checkout_click", { character: d!.characterId, photo: hasPhoto, kind: d!.kind, occasion: d!.occasion, scriptLen: d!.script.trim().length });
+    track("checkout_click", { character: d!.characterId, photo: hasPhoto, kind: d!.kind, occasion: d!.occasion, scriptLen: d!.script.trim().length, gift: d!.giftOn ? d!.giftDeliverOn : "no" });
     setBusy("buy");
     setError(null);
     try {
@@ -560,6 +571,46 @@ export function Wizard() {
               </div>
             </div>
 
+            <div className="rounded-2xl border border-line p-5">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={d.giftOn}
+                  onChange={(e) => set("giftOn", e.target.checked)}
+                  className="mt-1 h-5 w-5 accent-berry"
+                />
+                <span>
+                  <span className="font-semibold">🎁 It&apos;s a gift</span>
+                  <span className="block text-sm text-ink/60">
+                    We&apos;ll also email the video to them, now or on a magical morning. Perfect for grandkids, nieces and nephews.
+                  </span>
+                </span>
+              </label>
+              {d.giftOn && (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <input
+                    type="email"
+                    value={d.giftEmail}
+                    onChange={(e) => set("giftEmail", e.target.value)}
+                    placeholder="Their parent's email"
+                    className="input"
+                  />
+                  <select
+                    value={d.giftDeliverOn}
+                    onChange={(e) => set("giftDeliverOn", e.target.value as DeliverOn)}
+                    className="input"
+                  >
+                    {availableDeliveries().map((o) => (
+                      <option key={o} value={o}>
+                        {o === "now" ? "As soon as it's ready" : o === "dec24" ? "Christmas Eve morning (Dec 24)" : "Christmas morning (Dec 25)"}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-ink/50 sm:col-span-2">You get the video first by email, either way.</p>
+                </div>
+              )}
+            </div>
+
             <div className="rounded-2xl bg-pine/5 p-5">
               <div className="text-sm font-medium">{w.preview.includes}</div>
               <ul className="mt-2 space-y-1 text-sm">
@@ -575,7 +626,7 @@ export function Wizard() {
               <button
                 type="button"
                 onClick={checkout}
-                disabled={busy !== null}
+                disabled={busy !== null || (d.giftOn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.giftEmail.trim()))}
                 className="btn-primary mt-5 w-full py-4 text-lg"
               >
                 {w.preview.buy(usd(PRICE_CENTS))}

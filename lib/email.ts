@@ -41,6 +41,37 @@ function button(href: string, label: string): string {
   return `<a href="${href}" style="display:inline-block;background:#b8332e;color:#fbf6ee;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:999px">${label}</a>`;
 }
 
+const DELIVERY_LABEL = { now: "right now", dec24: "on the morning of December 24", dec25: "on Christmas morning" } as const;
+
+function giftNote(p: Project): string {
+  if (!p.gift) return "";
+  return `<p style="font-size:14px;line-height:1.5;background:#fbf6ee;border-radius:12px;padding:12px 16px">🎁 We'll also email it to <b>${escape(p.gift.email)}</b> ${DELIVERY_LABEL[p.gift.deliverOn]}.</p>`;
+}
+
+/** Emails the video to the gift recipient once (now or at the scheduled morning). */
+export async function sendGiftEmail(project: Project): Promise<void> {
+  if (!project.gift || project.status !== "done") return;
+  const { projects } = await collections();
+  const claimed = await projects.updateOne(
+    { _id: project._id, "gift.sentAt": { $exists: false } },
+    { $set: { "gift.sentAt": new Date() } },
+  );
+  if (!claimed.modifiedCount) return;
+  const from = project.recipient.fromName ? escape(project.recipient.fromName) : "Someone who loves you";
+  const name = escape(project.recipient.name);
+  const page = `${appUrl()}/v/${project._id}`;
+  const ok = await send(
+    project.gift.email,
+    `🎅 A message from Santa for ${project.recipient.name}`,
+    layout(`<h1 style="font-family:Georgia,serif;color:#1d4636;margin:0 0 12px">Santa recorded a message for ${name}!</h1>
+<p style="line-height:1.5">${from} asked Santa to send ${name} a special Christmas video. Press play together!</p>
+<p style="margin:28px 0">${button(page, "Watch Santa's message")}</p>
+<p style="font-size:14px;color:#666">Merry Christmas from the North Pole 🎄</p>`),
+    `${project.recipient.fromName || "Someone who loves you"} asked Santa to send ${project.recipient.name} a Christmas video: ${page}`,
+  );
+  if (!ok) await projects.updateOne({ _id: project._id }, { $unset: { "gift.sentAt": "" } });
+}
+
 /** Sends "your video is ready" once per project. */
 export async function sendVideoReady(project: Project): Promise<void> {
   if (!project.email) return;
@@ -60,7 +91,7 @@ export async function sendVideoReady(project: Project): Promise<void> {
 <p style="line-height:1.5">Santa just finished recording. Watch it, download it, or share the link with family.</p>
 <p style="margin:28px 0">${button(page, "Watch the video")}</p>
 <p style="font-size:14px;line-height:1.5">Direct download: <a href="${project.videoUrl}" style="color:#b8332e">${escape(project.videoUrl ?? "")}</a></p>
-<p style="font-size:14px;color:#666">Keep this email: the link is how you get back to your video.</p>`),
+<p style="font-size:14px;color:#666">Keep this email: the link is how you get back to your video.</p>${giftNote(project)}`),
     `Santa's video for ${project.recipient.name} is ready!\n\nWatch: ${page}\nDownload: ${project.videoUrl}\n\nKeep this email: the link is how you get back to your video.`,
   );
   if (!ok) await projects.updateOne({ _id: project._id }, { $unset: { readyEmailAt: "" } });

@@ -32,9 +32,15 @@ export const ScriptRequestSchema = z.object({
   hasPhoto: z.boolean().default(false),
 });
 
+export const GiftSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(200),
+  deliverOn: z.enum(["now", "dec24", "dec25"]),
+});
+
 export const ProjectInputSchema = ScriptRequestSchema.extend({
   voiceId: z.enum(voiceIds),
   script: z.string().trim().min(MIN_SCRIPT_CHARS).max(MAX_SCRIPT_CHARS),
+  gift: GiftSchema.nullish(),
 });
 
 export type ProjectInput = z.infer<typeof ProjectInputSchema>;

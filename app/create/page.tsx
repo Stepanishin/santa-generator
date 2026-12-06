@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Urgency } from "@/components/Urgency";
 import { Wizard } from "./Wizard";
 
 export const metadata = {
@@ -10,6 +11,7 @@ export const metadata = {
 export default function CreatePage() {
   return (
     <main>
+      <Urgency />
       <Suspense>
         <Wizard />
       </Suspense>

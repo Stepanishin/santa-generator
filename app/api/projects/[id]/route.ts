@@ -4,6 +4,7 @@ import { errorResponse, json, loadOwnedProject, publicProject } from "@/lib/http
 import { refreshRender } from "@/lib/render";
 import { ProjectInputSchema } from "@/lib/schemas";
 import type { CharacterId } from "@/lib/config";
+import { deliveryTime } from "@/lib/christmas";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -37,7 +38,9 @@ export async function PUT(req: Request, { params }: Ctx) {
     const updated = await projects.findOneAndUpdate(
       { _id: id },
       {
+        ...(input.gift ? {} : { $unset: { gift: "" } }),
         $set: {
+          ...(input.gift ? { gift: { ...input.gift, deliverAt: deliveryTime(input.gift.deliverOn) ?? undefined } } : {}),
           lang: input.lang,
           recipient: input.recipient,
           tone: input.tone,

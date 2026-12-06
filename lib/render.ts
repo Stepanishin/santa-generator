@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { collections, type Project } from "./db";
 import { characterImageUrl, composeHoldingPhoto, getAvatarStatus, submitAvatarVideo, textToSpeech } from "./fal";
-import { sendVideoFailed, sendVideoReady } from "./email";
+import { sendGiftEmail, sendVideoFailed, sendVideoReady } from "./email";
 import { recordEvent } from "./events";
 import { finishVideo } from "./finish";
 import { storeVideo } from "./storage";
@@ -118,6 +118,7 @@ async function finish(project: Project): Promise<Project> {
   );
   if (done) {
     await sendVideoReady(done).catch((e) => console.error("Ready email failed", e));
+    if (done.gift && !done.gift.deliverAt) await sendGiftEmail(done).catch((e) => console.error("Gift email failed", e));
     await recordEvent({
       type: "video_ready",
       anonId: done.anonId,

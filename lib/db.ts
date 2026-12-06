@@ -1,5 +1,6 @@
 import { MongoClient, type Db } from "mongodb";
 import type { CharacterId, Lang, Occasion, RecipientKind, Tone } from "./config";
+import type { DeliverOn } from "./christmas";
 
 declare global {
   var __mongoClient: Promise<MongoClient> | undefined;
@@ -42,6 +43,8 @@ export interface Project {
   characterId: CharacterId;
   voiceId: string;
   script: string;
+  /** Gift mode: the video is also emailed to someone else, now or on a chosen morning. */
+  gift?: { email: string; deliverOn: DeliverOn; deliverAt?: Date; sentAt?: Date };
   /** Uploaded photo of the recipient (fal storage URL). */
   photoUrl?: string;
   /** Santa holding the photo; cached per photo+character. */
@@ -91,6 +94,7 @@ export async function collections() {
     d.collection("projects").createIndex({ anonId: 1 }),
     d.collection("events").createIndex({ ts: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 365 }),
     d.collection("events").createIndex({ type: 1, ts: -1 }),
+    d.collection("projects").createIndex({ "gift.deliverAt": 1 }, { sparse: true }),
   ]).catch((e) => {
     indexesReady = null;
     console.error("Index creation failed", e);

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CharacterImage } from "@/components/CharacterImage";
 import { JsonLd } from "@/components/JsonLd";
+import { StickyCta } from "@/components/StickyCta";
+import { Urgency } from "@/components/Urgency";
 import { CHARACTERS, PRICE_CENTS } from "@/lib/config";
 import { SEO_PAGES, getSeoPage } from "@/lib/seo-pages";
 import { PRICE_USD, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -34,7 +36,9 @@ export default async function OccasionPage({ params }: Props) {
   const others = SEO_PAGES.filter((p) => p.slug !== page.slug);
 
   return (
-    <main>
+    <main className="pb-20 md:pb-0">
+      <StickyCta href={createHref} name={`sticky_${page.slug}`} />
+      <Urgency />
       <JsonLd
         data={[
           {
