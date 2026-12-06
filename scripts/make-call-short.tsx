@@ -147,6 +147,18 @@ function chunks(ts: Ts[]) {
       ),
     );
 
+    const pill = path.join(tmp, "pill.png");
+    await writeFile(
+      pill,
+      await png(
+        <div style={{ width: W, height: 120, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ display: "flex", background: "#b8332e", color: "#fff", borderRadius: 999, padding: "14px 36px", fontFamily: "Inter", fontSize: 46 }}>nicelistfromsanta.com</div>
+        </div>,
+        W,
+        120,
+      ),
+    );
+
     const caps = chunks(tts.timestamps);
     const capFiles: string[] = [];
     for (const [i, c] of caps.entries()) {
@@ -179,7 +191,8 @@ function chunks(ts: Ts[]) {
     // 3. Video: zooming call screen, "Incoming call…" pulse at start, captions synced (offset by RING), then CTA.
     const frames = Math.round(total * FPS);
     const callVid = path.join(tmp, "call.mp4");
-    const inputs = ["-i", frame, "-i", hook, ...capFiles.flatMap((f) => ["-i", f])];
+    const inputs = ["-i", frame, "-i", hook, ...capFiles.flatMap((f) => ["-i", f]), "-i", pill];
+    const pillIdx = 2 + capFiles.length;
     const flt = [
       `[0:v]scale=${W * 2}:${H * 2},zoompan=z='min(zoom+0.0005,1.06)':d=${frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=${FPS},setsar=1[bg]`,
       `[bg][1:v]overlay=0:0:enable='lt(t,${(RING + 2.2).toFixed(2)})'[v0]`,
@@ -187,7 +200,7 @@ function chunks(ts: Ts[]) {
     caps.forEach((c, i) => {
       flt.push(`[v${i}][${i + 2}:v]overlay=0:1250:enable='between(t,${(c.s + RING).toFixed(2)},${(c.e + RING).toFixed(2)})'[v${i + 1}]`);
     });
-    flt.push(`[v${caps.length}]format=yuv420p[v]`);
+    flt.push(`[v${caps.length}][${pillIdx}:v]overlay=0:1460,format=yuv420p[v]`);
     await ff([...inputs, "-filter_complex", flt.join(";"), "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", callVid]);
 
     const ctaVid = path.join(tmp, "cta.mp4");
