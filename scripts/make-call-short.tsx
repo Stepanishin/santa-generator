@@ -26,6 +26,8 @@ const FPS = 30;
 interface CallSpec {
   hook: string;
   caller: string;
+  /** Name on the call screen, default "Santa Claus". */
+  name?: string;
   script: string;
   voice: string;
   characterId: string;
@@ -120,7 +122,7 @@ function chunks(ts: Ts[]) {
     const ui = await png(
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 420, color: "#fff", fontFamily: "Inter" }}>
         <div style={{ display: "flex", fontSize: 40, color: "#ffffffaa" }}>{spec.caller}</div>
-        <div style={{ display: "flex", fontFamily: "Fraunces", fontSize: 96, marginTop: 14 }}>Santa Claus</div>
+        <div style={{ display: "flex", fontFamily: "Fraunces", fontSize: 96, marginTop: 14 }}>{spec.name ?? "Santa Claus"}</div>
         <div style={{ display: "flex", fontSize: 38, color: "#ffffffaa", marginTop: 10 }}>North Pole · mobile</div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`data:image/jpeg;base64,${portrait}`} width={420} height={420} style={{ borderRadius: 210, marginTop: 70, border: "8px solid #ffffff33" }} alt="" />
