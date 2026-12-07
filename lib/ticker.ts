@@ -1,5 +1,6 @@
 import { collections } from "./db";
 import { sendGiftEmail } from "./email";
+import { publishDue, refreshTokenIfDue } from "./instagram";
 import { refreshRender, startRender } from "./render";
 
 const EVERY_MS = 20_000;
@@ -41,6 +42,10 @@ async function tick(): Promise<void> {
     for (const p of gifts) {
       await sendGiftEmail(p).catch((e) => console.error("tick gift", p._id, e));
     }
+
+    // Instagram queue (Reels can't be scheduled via the API).
+    await refreshTokenIfDue().catch((e) => console.error("IG token refresh failed", e));
+    await publishDue().catch((e) => console.error("IG publish failed", e));
   } catch (e) {
     console.error("tick failed", e);
   } finally {
