@@ -95,6 +95,8 @@ export function Wizard() {
   // Load draft (or the project the visitor came back to from a cancelled checkout).
   useEffect(() => {
     const draft = loadDraft(lang);
+    const qName = params.get("name")?.trim().slice(0, 40);
+    if (qName) draft.name = qName;
     const qKind = params.get("kind");
     const qOccasion = params.get("occasion");
     if (qKind && (RECIPIENT_KINDS as readonly string[]).includes(qKind)) draft.kind = qKind as RecipientKind;

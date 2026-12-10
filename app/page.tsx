@@ -3,6 +3,7 @@ import { CHARACTERS, PRICE_CENTS } from "@/lib/config";
 import { getDict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang-server";
 import { CharacterImage } from "@/components/CharacterImage";
+import { HeroNameForm } from "@/components/HeroNameForm";
 import { HeroVideo } from "@/components/HeroVideo";
 import { StickyCta } from "@/components/StickyCta";
 import { Urgency } from "@/components/Urgency";
@@ -63,13 +64,7 @@ export default async function Home() {
             <span className="inline-block rounded-full bg-cream/10 px-3 py-1 text-sm text-gold">{t.hero.badge}</span>
             <h1 className="mt-4 font-display text-4xl leading-tight font-semibold md:text-6xl">{t.hero.title}</h1>
             <p className="mt-5 max-w-xl text-lg text-cream/80">{t.hero.subtitle}</p>
-            <Link
-              href="/create"
-              data-track="hero_create"
-              className="mt-8 inline-block rounded-full bg-berry px-7 py-4 text-lg font-semibold shadow-lg hover:bg-berry-dark"
-            >
-              {t.hero.cta}
-            </Link>
+            <HeroNameForm />
             <p className="mt-3 text-sm text-cream/60">{t.hero.note}</p>
           </div>
           <div className="relative mx-auto w-full max-w-sm">
