@@ -1,0 +1,36 @@
+{
+  "format": "reaction",
+  "hook": "POV: Mrs. Claus has news for her",
+  "caller": "Incoming call...",
+  "script": "Hello Ava, sweetheart! It's Mrs. Claus. Santa is busy feeding the reindeer, so he asked me to tell you something very important. You are on the Nice List! And Ava... Rudolph wants to know if you'll leave him a carrot this year. He says last year's was delicious.",
+  "voice": "Matilda",
+  "characterId": "mrs-claus",
+  "music": "assets/music/jingle-bells.mp3",
+  "musicCredit": "Music: \"Jingle Bells\" by Kevin MacLeod (incompetech.com), CC BY 4.0",
+  "title": "Rudolph asked for HER carrot 🥕🦌 #christmas #santa",
+  "description": "Now she wants a reindeer 😂 (skit, AI voice)\n\nWant Santa to send YOUR kid a personal video by name? → nicelistfromsanta.com\n\n#mrsclaus #christmas #kids #rudolph #nicelist #shorts",
+  "tags": [
+    "mrs claus",
+    "christmas",
+    "kids",
+    "rudolph",
+    "nice list",
+    "shorts"
+  ],
+  "publishAt": "2026-12-16T00:00:00Z",
+  "kidName": "Ava",
+  "reactions": [
+    {
+      "afterWord": "list!",
+      "text": "she screamed SO loud"
+    },
+    {
+      "afterWord": "carrot",
+      "text": "picking the biggest carrot already"
+    },
+    {
+      "afterWord": "delicious",
+      "text": "now she wants a reindeer"
+    }
+  ]
+}

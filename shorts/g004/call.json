@@ -1,0 +1,22 @@
+{
+  "format": "call",
+  "hook": "The dog filed a complaint",
+  "caller": "Incoming call...",
+  "script": "Hi dear, it's Mrs. Claus. I'm calling about last Christmas. Santa says someone ate all of his cookies... and blamed the dog. The dog has filed an official complaint with the North Pole. He would like an apology. And a treat. Thank you, dear! ... Want Santa to call YOUR kid? Nice List From Santa dot com!",
+  "voice": "Charlotte",
+  "characterId": "mrs-claus",
+  "music": "assets/music/deck-the-halls-b.mp3",
+  "musicCredit": "Music: \"Deck the Halls B\" by Kevin MacLeod (incompetech.com), CC BY 4.0",
+  "title": "The dog filed a complaint with Santa 🐶😂 #christmas #dogsofinstagram",
+  "description": "Justice for the dog 😂 Tag who REALLY ate the cookies.\n\nWant Santa to send YOUR kid a personal video by name? → nicelistfromsanta.com\n\n#dogs #christmas #mrsclaus #funny #santa #shorts",
+  "tags": [
+    "dogs",
+    "christmas",
+    "mrs claus",
+    "funny",
+    "santa",
+    "shorts"
+  ],
+  "publishAt": "2026-12-14T22:00:00Z",
+  "name": "Mrs. Claus"
+}

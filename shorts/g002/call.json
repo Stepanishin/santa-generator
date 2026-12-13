@@ -1,0 +1,36 @@
+{
+  "format": "reaction",
+  "hook": "POV: Santa says her name for the first time",
+  "caller": "Incoming call...",
+  "script": "Hi Mia! It's Santa. I've been watching from the North Pole, and I saw you share your crayons with your little brother. That was very kind. But Mia... I also heard about the cookies you hid under your bed. Ho ho ho! Don't worry. You're still on my Nice List!",
+  "voice": "George",
+  "characterId": "fireside",
+  "music": "assets/music/deck-the-halls-b.mp3",
+  "musicCredit": "Music: \"Deck the Halls B\" by Kevin MacLeod (incompetech.com), CC BY 4.0",
+  "title": "She ran to check under her bed 😂🎅 #santa #christmas",
+  "description": "Santa knows EVERYTHING 😂 (skit, AI voice)\n\nWant Santa to send YOUR kid a personal video by name? → nicelistfromsanta.com\n\n#santa #christmas #kids #nicelist #funny #shorts",
+  "tags": [
+    "santa",
+    "christmas",
+    "kids",
+    "nice list",
+    "funny",
+    "shorts"
+  ],
+  "publishAt": "2026-12-14T00:00:00Z",
+  "kidName": "Mia",
+  "reactions": [
+    {
+      "afterWord": "crayons",
+      "text": "her face: HOW DOES HE KNOW"
+    },
+    {
+      "afterWord": "bed.",
+      "text": "she ran to check under the bed"
+    },
+    {
+      "afterWord": "list!",
+      "text": "full victory dance"
+    }
+  ]
+}

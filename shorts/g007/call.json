@@ -1,0 +1,21 @@
+{
+  "format": "call",
+  "hook": "\"I was good MOST of the time\"",
+  "caller": "Incoming call...",
+  "script": "Hello! Santa here. Quick question from the North Pole. Your kid's letter says, and I quote: I was good most of the time. Most of the time? The elves would like a list of the other times. Please reply by Christmas Eve. Ho ho ho! ... Want Santa to call YOUR kid? Nice List From Santa dot com!",
+  "voice": "Brian",
+  "characterId": "classic",
+  "music": "assets/music/christmas-rap.mp3",
+  "musicCredit": "Music: \"Christmas Rap\" by Kevin MacLeod (incompetech.com), CC BY 4.0",
+  "title": "\"I was good MOST of the time\" 😂🎅 #santa #christmas",
+  "description": "Honest kids are the best 😂 Tag a parent.\n\nWant Santa to send YOUR kid a personal video by name? → nicelistfromsanta.com\n\n#santa #christmas #kids #parentinghumor #funny #shorts",
+  "tags": [
+    "santa",
+    "christmas",
+    "kids",
+    "parenting humor",
+    "funny",
+    "shorts"
+  ],
+  "publishAt": "2026-12-15T22:00:00Z"
+}

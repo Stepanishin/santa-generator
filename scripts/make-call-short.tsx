@@ -1,4 +1,6 @@
 /**
+ * Formats (call.json "format"): "call" (default) phone-call screen, "joke" Santa's Christmas joke,
+ * "reaction" a video message from Santa with the kid's reactions popping up ("reactions": [{ afterWord, text }]).
  * "Santa is calling" comedy shorts: phone-call screen + funny voice line + word captions + CTA.
  * Costs only one TTS call (~$0.05).
  *   npx tsx scripts/make-call-short.tsx shorts/f001
@@ -37,6 +39,13 @@ interface CallSpec {
   description: string;
   tags: string[];
   publishAt?: string;
+  format?: "call" | "joke" | "reaction";
+  /** reaction: kid's name shown on the video message. */
+  kidName?: string;
+  /** reaction: text bubbles shown right after the caption containing afterWord. */
+  reactions?: { afterWord: string; text: string }[];
+  /** joke: small label above the portrait, e.g. "Santa's joke #3". */
+  label?: string;
 }
 
 function ff(args: string[]): Promise<string> {
@@ -119,7 +128,32 @@ function chunks(ts: Ts[]) {
     // 2. Phone-call screen.
     const portrait = (await sharp(path.join("public", character.image)).resize(520, 520, { fit: "cover", position: "top" }).jpeg().toBuffer()).toString("base64");
     const bg = await sharp(path.join("public", character.image)).resize(W, H, { fit: "cover" }).blur(40).modulate({ brightness: 0.45 }).jpeg().toBuffer();
-    const ui = await png(
+    const format = spec.format ?? "call";
+    const bigPortrait = (await sharp(path.join("public", character.image)).resize(900, 900, { fit: "cover", position: "top" }).jpeg().toBuffer()).toString("base64");
+    const ui =
+      format === "joke"
+        ? await png(
+            <div style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 380, color: "#fff", fontFamily: "Inter" }}>
+              <div style={{ display: "flex", background: "#d4a73a", color: "#1f2a24", borderRadius: 999, padding: "12px 34px", fontSize: 44 }}>{spec.label ?? "Santa's Christmas joke"}</div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`data:image/jpeg;base64,${bigPortrait}`} width={820} height={820} style={{ borderRadius: 48, marginTop: 40, border: "10px solid #d4a73a" }} alt="" />
+            </div>,
+          )
+        : format === "reaction"
+          ? await png(
+              <div style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 400, color: "#fff", fontFamily: "Inter" }}>
+                <div style={{ display: "flex", flexDirection: "column", width: 900, borderRadius: 40, overflow: "hidden", background: "#111", border: "6px solid #ffffff33" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`data:image/jpeg;base64,${bigPortrait}`} width={888} height={760} style={{ objectFit: "cover" }} alt="" />
+                  <div style={{ display: "flex", alignItems: "center", padding: "22px 30px", gap: 18, fontSize: 38 }}>
+                    <div style={{ display: "flex", width: 22, height: 22, borderRadius: 11, background: "#e5484d" }} />
+                    <div style={{ display: "flex" }}>{`Video message from Santa · for ${spec.kidName ?? "you"}`}</div>
+                  </div>
+                </div>
+              </div>,
+            )
+          : null;
+    const callUi = await png(
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 420, color: "#fff", fontFamily: "Inter" }}>
         <div style={{ display: "flex", fontSize: 40, color: "#ffffffaa" }}>{spec.caller}</div>
         <div style={{ display: "flex", fontFamily: "Fraunces", fontSize: 96, marginTop: 14 }}>{spec.name ?? "Santa Claus"}</div>
@@ -137,7 +171,7 @@ function chunks(ts: Ts[]) {
       </div>,
     );
     const frame = path.join(tmp, "frame.png");
-    await writeFile(frame, await sharp(bg).composite([{ input: ui }]).png().toBuffer());
+    await writeFile(frame, await sharp(bg).composite([{ input: ui ?? callUi }]).png().toBuffer());
 
     const hook = path.join(tmp, "hook.png");
     await writeFile(
@@ -178,6 +212,23 @@ function chunks(ts: Ts[]) {
       capFiles.push(f);
     }
 
+    const reactions = (spec.reactions ?? []).map((r, i) => {
+      const at = caps.find((c) => c.text.toLowerCase().includes(r.afterWord.toLowerCase()));
+      if (!at) throw new Error(`reaction ${i}: no caption contains "${r.afterWord}"`);
+      return { ...r, s: at.e + RING, e: at.e + RING + 2.4, file: path.join(tmp, `r${i}.png`) };
+    });
+    for (const r of reactions)
+      await writeFile(
+        r.file,
+        await png(
+          <div style={{ width: W, height: 300, display: "flex", justifyContent: "center", alignItems: "center" }}>
+            <div style={{ display: "flex", background: "#ffd84d", color: "#1f2a24", borderRadius: 28, padding: "22px 36px", fontFamily: "Inter", fontSize: 62, textAlign: "center", lineHeight: 1.15, maxWidth: 960, transform: "rotate(-2deg)" }}>{r.text}</div>
+          </div>,
+          W,
+          300,
+        ),
+      );
+
     const cta = path.join(tmp, "cta.png");
     await writeFile(
       cta,
@@ -193,7 +244,7 @@ function chunks(ts: Ts[]) {
     // 3. Video: zooming call screen, "Incoming call…" pulse at start, captions synced (offset by RING), then CTA.
     const frames = Math.round(total * FPS);
     const callVid = path.join(tmp, "call.mp4");
-    const inputs = ["-i", frame, "-i", hook, ...capFiles.flatMap((f) => ["-i", f]), "-i", pill];
+    const inputs = ["-i", frame, "-i", hook, ...capFiles.flatMap((f) => ["-i", f]), "-i", pill, ...reactions.flatMap((r) => ["-i", r.file])];
     const pillIdx = 2 + capFiles.length;
     const flt = [
       `[0:v]scale=${W * 2}:${H * 2},zoompan=z='min(zoom+0.0005,1.06)':d=${frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=${FPS},setsar=1[bg]`,
@@ -202,7 +253,11 @@ function chunks(ts: Ts[]) {
     caps.forEach((c, i) => {
       flt.push(`[v${i}][${i + 2}:v]overlay=0:1250:enable='between(t,${(c.s + RING).toFixed(2)},${(c.e + RING).toFixed(2)})'[v${i + 1}]`);
     });
-    flt.push(`[v${caps.length}][${pillIdx}:v]overlay=0:1460,format=yuv420p[v]`);
+    flt.push(`[v${caps.length}][${pillIdx}:v]overlay=0:1460[p0]`);
+    reactions.forEach((r, i) => {
+      flt.push(`[p${i}][${pillIdx + 1 + i}:v]overlay=0:90:enable='between(t,${r.s.toFixed(2)},${r.e.toFixed(2)})'[p${i + 1}]`);
+    });
+    flt.push(`[p${reactions.length}]format=yuv420p[v]`);
     await ff([...inputs, "-filter_complex", flt.join(";"), "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", callVid]);
 
     const ctaVid = path.join(tmp, "cta.mp4");

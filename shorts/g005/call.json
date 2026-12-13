@@ -1,0 +1,36 @@
+{
+  "format": "reaction",
+  "hook": "POV: your 5-year-old gets a video from Santa",
+  "caller": "Incoming call...",
+  "script": "Hey Noah! It's Santa, right here in my workshop. The elves told me you've been practicing your letters. Very good! And they also told me... you asked for a dinosaur. A real one. Noah, buddy, they're a little hard to wrap. How about a toy one that roars? Ho ho ho!",
+  "voice": "Callum",
+  "characterId": "workshop",
+  "music": "assets/music/jingle-bells.mp3",
+  "musicCredit": "Music: \"Jingle Bells\" by Kevin MacLeod (incompetech.com), CC BY 4.0",
+  "title": "He asked Santa for a REAL dinosaur 🦖😂 #santa #christmas",
+  "description": "Santa had to negotiate 😂 (skit, AI voice)\n\nWant Santa to send YOUR kid a personal video by name? → nicelistfromsanta.com\n\n#santa #christmas #kids #dinosaur #funny #shorts",
+  "tags": [
+    "santa",
+    "christmas",
+    "kids",
+    "dinosaur",
+    "funny",
+    "shorts"
+  ],
+  "publishAt": "2026-12-15T00:00:00Z",
+  "kidName": "Noah",
+  "reactions": [
+    {
+      "afterWord": "letters",
+      "text": "he sat up SO straight"
+    },
+    {
+      "afterWord": "real one",
+      "text": "he nodded VERY seriously"
+    },
+    {
+      "afterWord": "roars",
+      "text": "he's already practicing the roar"
+    }
+  ]
+}
