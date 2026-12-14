@@ -3,6 +3,7 @@
  *   npx tsx scripts/make-short.tsx shorts/001
  * Expects in the folder: santa.mp4, tts.json (script + ElevenLabs character timestamps),
  * child.jpg (optional) and short.json (hook text, CTA, recipient name).
+ * If intro.mp4 exists (scripts/make-intro.ts), its first INTRO_S seconds play first with the hook on top.
  */
 import React from "react";
 import { spawn } from "child_process";
@@ -25,6 +26,8 @@ interface ShortConfig {
   ctaTitle: string;
   ctaUrl: string;
   ctaNote: string;
+  /** Optional music bed (mixed quietly under everything). */
+  music?: string;
 }
 
 function ff(args: string[]): Promise<void> {
@@ -158,13 +161,20 @@ async function main() {
     const niceIdx = 2 + capFiles.length;
     const ctaIdx = niceIdx + 1;
     const silIdx = ctaIdx + 1;
+    const INTRO_S = 3.6;
+    const introFile = path.join(dir, "intro.mp4");
+    const hasIntro = existsSync(introFile);
+    const introIdx = silIdx + 1;
+    if (hasIntro) inputs.push("-t", String(INTRO_S), "-i", introFile, "-f", "lavfi", "-t", String(INTRO_S), "-i", "anullsrc=r=44100:cl=stereo");
+    const musicIdx = introIdx + (hasIntro ? 2 : 0);
+    if (cfg.music) inputs.push("-stream_loop", "-1", "-i", cfg.music);
 
     const f: string[] = [
       `[0:v]split[a][b]`,
       `[a]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=30:2,eq=brightness=-0.15[bg]`,
       `[b]scale=${W}:-2[fg]`,
       `[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,fps=30[base]`,
-      `[base][1:v]overlay=0:120:enable='lt(t,3.5)'[v0]`,
+      hasIntro ? `[base]null[v0]` : `[base][1:v]overlay=0:120:enable='lt(t,3.5)'[v0]`,
     ];
     capFiles.forEach((c, i) => {
       f.push(`[v${i}][${2 + i}:v]overlay=0:880:enable='between(t,${c.s.toFixed(2)},${c.e.toFixed(2)})'[v${i + 1}]`);
@@ -175,8 +185,20 @@ async function main() {
     f.push(`[${ctaIdx}:v]scale=${W}:${H},setsar=1,fps=30,format=yuv420p,fade=t=in:st=0:d=0.4[cta]`);
     f.push(`[0:a]aresample=44100,aformat=channel_layouts=stereo[a0]`);
     f.push(`[${silIdx}:a]aresample=44100,aformat=channel_layouts=stereo[a1]`);
-    f.push(`[main][nice][cta]concat=n=3:v=1:a=0[vout]`);
-    f.push(`[a0][a1]concat=n=2:v=0:a=1[aout]`);
+    if (hasIntro) {
+      f.push(`[1:v]split[h1][h2]`);
+      f.push(`[${introIdx}:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=30[ib]`);
+      f.push(`[ib][h1]overlay=0:120,format=yuv420p[intro]`);
+      f.push(`[${introIdx + 1}:a]aresample=44100,aformat=channel_layouts=stereo[ai]`);
+      f.push(`[intro][main][nice][cta]concat=n=4:v=1:a=0[vout]`);
+      f.push(`[ai][a0][a1]concat=n=3:v=0:a=1[voice]`);
+      f.push(`[h2]nullsink`);
+    } else {
+      f.push(`[main][nice][cta]concat=n=3:v=1:a=0[vout]`);
+      f.push(`[a0][a1]concat=n=2:v=0:a=1[voice]`);
+    }
+    if (cfg.music) f.push(`[${musicIdx}:a]volume=0.12,aresample=44100,aformat=channel_layouts=stereo[m]`, `[voice][m]amix=inputs=2:duration=first:normalize=0[aout]`);
+    else f.push(`[voice]anull[aout]`);
 
     const out = path.join(dir, "short.mp4");
     await ff([...inputs, "-filter_complex", f.join(";"), "-map", "[vout]", "-map", "[aout]",
