@@ -11,6 +11,7 @@ export const CLIENT_EVENTS = [
   "photo_add",
   "audio_preview",
   "checkout_click",
+  "inapp_pay_choice",
   "video_play",
   "video_download",
   "video_share",

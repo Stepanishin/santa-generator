@@ -85,6 +85,8 @@ export function Wizard() {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [variants, setVariants] = useState<{ title: string; script: string }[]>([]);
   const [busy, setBusy] = useState<null | "script" | "audio" | "buy">(null);
+  /** Set when paying from the Instagram/Facebook in-app browser: offer Apple/Google Pay in the real browser. */
+  const [payChoice, setPayChoice] = useState<null | { url: string; wallet: string; walletHref: string }>(null);
   const [error, setError] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   // Photo: a picked file waits in the browser until the project exists, then uploads.
@@ -298,7 +300,19 @@ export function Wizard() {
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch {}
-      window.location.href = (await res.json()).url;
+      const { url, id: sessionId } = (await res.json()) as { url: string; id: string };
+      const ua = navigator.userAgent;
+      if (/Instagram|FBAN|FBAV|FB_IAB/i.test(ua) && sessionId) {
+        const host = window.location.host;
+        const ios = /iPhone|iPad|iPod/i.test(ua);
+        const walletHref = ios
+          ? `x-safari-https://${host}/pay/${sessionId}`
+          : `intent://${host}/pay/${sessionId}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+        track("inapp_pay_choice", { ios });
+        setPayChoice({ url, wallet: ios ? "Apple Pay" : "Google Pay", walletHref });
+        return;
+      }
+      window.location.href = url;
     } catch {
       setError(t.errors.generic);
     } finally {
@@ -633,6 +647,26 @@ export function Wizard() {
               >
                 {w.preview.buy(usd(PRICE_CENTS))}
               </button>
+              {payChoice && (
+                <div className="mt-4 rounded-2xl border-2 border-gold/60 bg-cream p-4 text-center">
+                  <a
+                    href={payChoice.walletHref}
+                    onClick={() => track("cta_click", { name: "inapp_pay_wallet" })}
+                    className="btn-primary block w-full py-4 text-lg"
+                  >
+                    Pay with {payChoice.wallet} →
+                  </a>
+                  <p className="mt-1 text-xs text-ink/60">Opens {payChoice.wallet === "Apple Pay" ? "Safari" : "Chrome"} · one tap, no typing</p>
+                  <a
+                    href={payChoice.url}
+                    onClick={() => track("cta_click", { name: "inapp_pay_card" })}
+                    className="mt-3 block w-full rounded-full border-2 border-ink/20 py-3 font-semibold text-ink"
+                  >
+                    Pay with card here
+                  </a>
+                  <p className="mt-2 text-xs text-ink/50">If nothing opens: tap ⋯ at the top → Open in external browser.</p>
+                </div>
+              )}
               <p className="mt-2 text-center text-xs text-ink/50">{w.preview.secure}</p>
               <p className="mt-1 text-center text-xs text-ink/50">
                 {t.legal.consentPrefix}{" "}

@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       success_url: `${appUrl}/v/${projectId}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/create?project=${projectId}`,
     });
-    return json({ url: session.url });
+    return json({ url: session.url, id: session.id });
   } catch (e) {
     return errorResponse(e);
   }
