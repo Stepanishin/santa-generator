@@ -28,6 +28,8 @@ interface ShortConfig {
   ctaNote: string;
   /** Optional music bed (mixed quietly under everything). */
   music?: string;
+  niceS?: number;
+  ctaS?: number;
 }
 
 function ff(args: string[]): Promise<void> {
@@ -153,8 +155,8 @@ async function main() {
     );
 
     // Santa clip: full-width over a blurred copy of itself, then overlays, then the two cards.
-    const NICE_S = 3.5;
-    const CTA_S = 3.5;
+    const NICE_S = cfg.niceS ?? 3.5;
+    const CTA_S = cfg.ctaS ?? 3.5;
     const inputs = ["-i", path.join(dir, "santa.mp4"), "-i", hook, ...capFiles.flatMap((c) => ["-i", c.file]),
       "-loop", "1", "-t", String(NICE_S), "-i", nice, "-loop", "1", "-t", String(CTA_S), "-i", cta,
       "-f", "lavfi", "-t", String(NICE_S + CTA_S), "-i", "anullsrc=r=44100:cl=stereo"];
