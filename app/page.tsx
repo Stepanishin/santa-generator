@@ -59,17 +59,19 @@ export default async function Home() {
       />
       <Urgency />
       <section className="snow-bg relative overflow-hidden bg-pine text-cream">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div>
-            <span className="inline-block rounded-full bg-cream/10 px-3 py-1 text-sm text-gold">{t.hero.badge}</span>
-            <h1 className="mt-4 font-display text-4xl leading-tight font-semibold md:text-6xl">{t.hero.title}</h1>
-            <p className="mt-5 max-w-xl text-lg text-cream/80">{t.hero.subtitle}</p>
+        <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-5 px-4 py-8 md:grid-cols-2 md:content-center md:py-24">
+          <div className="md:col-start-1 md:row-start-1 md:self-end">
+            <span className="hidden rounded-full bg-cream/10 px-3 py-1 text-sm text-gold md:inline-block">{t.hero.badge}</span>
+            <h1 className="font-display text-3xl leading-tight font-semibold md:mt-4 md:text-6xl">{t.hero.title}</h1>
+            <p className="mt-2 max-w-xl text-base text-cream/80 md:mt-5 md:text-lg">{t.hero.subtitle}</p>
+          </div>
+          <div className="relative mx-auto w-full max-w-[210px] md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-sm">
+            <HeroVideo label="Tap for sound" className="md:rounded-3xl" videoClassName="aspect-[4/5] md:aspect-[9/16]" />
+            <div className="mt-2 text-center text-xs text-cream/70 md:mt-3 md:text-sm">A real example: Emma&apos;s video, with her photo and Nice List certificate</div>
+          </div>
+          <div className="md:col-start-1 md:row-start-2 md:self-start">
             <HeroNameForm />
             <p className="mt-3 text-sm text-cream/60">{t.hero.note}</p>
-          </div>
-          <div className="relative mx-auto w-full max-w-sm">
-            <HeroVideo label="Tap to hear Santa" />
-            <div className="mt-3 text-center text-sm text-cream/70">A real example: Emma&apos;s video, with her photo and Nice List certificate</div>
           </div>
         </div>
       </section>

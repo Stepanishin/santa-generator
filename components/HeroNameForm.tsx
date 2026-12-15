@@ -17,7 +17,7 @@ export function HeroNameForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+    <form onSubmit={submit} className="mt-2 flex max-w-md md:mt-4 flex-col gap-3 sm:flex-row">
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}

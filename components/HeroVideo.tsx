@@ -7,7 +7,7 @@ export const SAMPLE_VIDEO = "https://shortsgenerator.fra1.digitaloceanspaces.com
 export const SAMPLE_POSTER = "https://shortsgenerator.fra1.digitaloceanspaces.com/santa-video/public/sample-emma.jpg";
 
 /** Real example of the product: autoplays muted, tap to hear Santa. */
-export function HeroVideo({ label }: { label: string }) {
+export function HeroVideo({ label, className = "", videoClassName = "aspect-[9/16]" }: { label: string; className?: string; videoClassName?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
 
@@ -22,7 +22,7 @@ export function HeroVideo({ label }: { label: string }) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border-4 border-gold/70 shadow-2xl">
+    <div className={`relative overflow-hidden rounded-3xl border-4 border-gold/70 shadow-2xl ${className}`}>
       <video
         ref={ref}
         src={SAMPLE_VIDEO}
@@ -32,7 +32,7 @@ export function HeroVideo({ label }: { label: string }) {
         loop
         playsInline
         preload="metadata"
-        className="aspect-[9/16] w-full bg-ink object-cover"
+        className={`${videoClassName} w-full bg-ink object-cover`}
         aria-label="Example: a personalized video message from Santa for Emma"
       />
       {muted && (
